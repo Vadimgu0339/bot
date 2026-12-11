@@ -29,7 +29,7 @@ class Detector:
         self.card_detector = CardDetector(self.cards)
         self.number_detector = NumberDetector()
         self.unit_detector = UnitDetector(
-            ComboDetector(['katacr_detection\katacr_detection\models\detector1_v0.7.13.pt', 'katacr_detection\katacr_detection\models\detector2_v0.7.13.pt'], enable_coordinate_filtering=False)
+            ComboDetector(['katacr_detection/katacr_detection/models/detector1_v0.7.13.onnx', 'katacr_detection/katacr_detection/models/detector2_v0.7.13.onnx'], enable_coordinate_filtering=False)
         )
         self.screen_detector = ScreenDetector()
 

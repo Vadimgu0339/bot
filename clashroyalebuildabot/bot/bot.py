@@ -1,3 +1,5 @@
+from datetime import datetime
+import os
 import random
 import threading
 import time
@@ -13,6 +15,7 @@ from clashroyalebuildabot.constants import DISPLAY_CARD_INIT_X
 from clashroyalebuildabot.constants import DISPLAY_CARD_WIDTH
 from clashroyalebuildabot.constants import DISPLAY_CARD_Y
 from clashroyalebuildabot.constants import DISPLAY_HEIGHT
+from clashroyalebuildabot.constants import GAME_SCREENSHOTS_DIR
 from clashroyalebuildabot.constants import LEFT_PRINCESS_TILES
 from clashroyalebuildabot.constants import RIGHT_PRINCESS_TILES
 from clashroyalebuildabot.constants import TILE_HEIGHT
@@ -34,6 +37,8 @@ is_resumed_logged = True
 class Bot:
     is_paused_logged = False
     is_resumed_logged = True
+    GAME_SCREENSHOT_INTERVAL_SECONDS = 15
+    GAME_SCREENSHOT_POLL_INTERVAL_SECONDS = 0.1
 
     def __init__(self, actions, config):
         self.actions = actions
@@ -53,6 +58,8 @@ class Bot:
         self.detector = Detector(cards=cards)
         self.state = None
         self.play_action_delay = config.get("ingame", {}).get("play_action", 1)
+        self._game_screenshot_stop_event = threading.Event()
+        self._game_screenshot_thread = None
 
         keyboard_thread = threading.Thread(
             target=self._handle_keyboard_shortcut, daemon=True
@@ -145,6 +152,61 @@ class Bot:
         self.state = self.detector.run(screenshot)
         self.visualizer.run(screenshot, self.state)
 
+    def _save_game_screenshot(self):
+        try:
+            screenshot = self.emulator.take_device_screenshot()
+            if self.state is None or self.state.screen != Screens.IN_GAME:
+                return
+
+            os.makedirs(GAME_SCREENSHOTS_DIR, exist_ok=True)
+            filename = datetime.now().strftime("%Y%m%d_%H%M%S_%f.png")
+            screenshot_path = os.path.join(GAME_SCREENSHOTS_DIR, filename)
+            screenshot.save(screenshot_path)
+            logger.info(f"Saved in-game screenshot: {screenshot_path}")
+        except Exception:
+            logger.exception("Failed to capture in-game emulator screenshot.")
+
+    def _capture_game_screenshots(self):
+        next_capture_at = None
+        while not self._game_screenshot_stop_event.is_set():
+            state = self.state
+            if state is None or state.screen != Screens.IN_GAME:
+                next_capture_at = None
+                self._game_screenshot_stop_event.wait(
+                    self.GAME_SCREENSHOT_POLL_INTERVAL_SECONDS
+                )
+                continue
+
+            now = time.monotonic()
+            if next_capture_at is None or now >= next_capture_at:
+                self._save_game_screenshot()
+                next_capture_at = (
+                    time.monotonic() + self.GAME_SCREENSHOT_INTERVAL_SECONDS
+                )
+                continue
+
+            self._game_screenshot_stop_event.wait(
+                min(
+                    self.GAME_SCREENSHOT_POLL_INTERVAL_SECONDS,
+                    next_capture_at - now,
+                )
+            )
+
+    def _start_game_screenshot_worker(self):
+        self._game_screenshot_stop_event.clear()
+        self._game_screenshot_thread = threading.Thread(
+            target=self._capture_game_screenshots,
+            name="game-screenshot-capture",
+            daemon=True,
+        )
+        self._game_screenshot_thread.start()
+
+    def _stop_game_screenshot_worker(self):
+        self._game_screenshot_stop_event.set()
+        if self._game_screenshot_thread is not None:
+            self._game_screenshot_thread.join()
+            self._game_screenshot_thread = None
+
     def play_action(self, action):
         card_centre = self._get_card_centre(action.index)
         tile_centre = self._get_tile_centre(action.tile_x, action.tile_y)
@@ -220,6 +282,7 @@ class Bot:
 
     def run(self):
         try:
+            self._start_game_screenshot_worker()
             while self.should_run:
                 if not pause_event.is_set():
                     time.sleep(0.1)
@@ -229,6 +292,9 @@ class Bot:
             logger.info("Thanks for using CRBAB, see you next time!")
         except KeyboardInterrupt:
             logger.info("Thanks for using CRBAB, see you next time!")
+        finally:
+            self._stop_game_screenshot_worker()
 
     def stop(self):
         self.should_run = False
+        self._game_screenshot_stop_event.set()

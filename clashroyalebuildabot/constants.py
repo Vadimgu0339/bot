@@ -11,11 +11,15 @@ EMULATOR_DIR = os.path.join(SRC_DIR, "emulator")
 ADB_DIR = os.path.join(EMULATOR_DIR, "platform-tools")
 ADB_PATH = os.path.normpath(os.path.join(ADB_DIR, "adb"))
 SCREENSHOTS_DIR = os.path.join(DEBUG_DIR, "screenshots")
+GAME_SCREENSHOTS_DIR = os.path.join(DEBUG_DIR, "game_screenshots")
 LABELS_DIR = os.path.join(DEBUG_DIR, "labels")
 
 # Display dimensions
-DISPLAY_WIDTH = 720
-DISPLAY_HEIGHT = 1280
+# DISPLAY_WIDTH = 720
+# DISPLAY_HEIGHT = 1280
+
+DISPLAY_WIDTH = 576
+DISPLAY_HEIGHT = 1024
 
 # Screenshot dimensions
 SCREENSHOT_WIDTH = 368
@@ -28,6 +32,14 @@ N_HEIGHT_TILES = 15
 N_WIDE_TILES = 18
 TILE_INIT_X = 52
 TILE_INIT_Y = 296
+
+# TILE_HEIGHT = 22.08
+# TILE_WIDTH = 27.2
+# N_HEIGHT_TILES = 15
+# N_WIDE_TILES = 18
+# TILE_INIT_X = 41.6
+# TILE_INIT_Y = 236.8
+
 ALLY_TILES = [[x, 0] for x in range(N_WIDE_TILES // 3, 2 * N_WIDE_TILES // 3)]
 ALLY_TILES += [
     [x, y] for x in range(N_WIDE_TILES) for y in range(1, N_HEIGHT_TILES)
@@ -51,6 +63,13 @@ DISPLAY_CARD_INIT_X = 164
 DISPLAY_CARD_WIDTH = 117
 DISPLAY_CARD_HEIGHT = 147
 DISPLAY_CARD_DELTA_X = 136
+
+# DISPLAY_CARD_Y = 853.6
+# DISPLAY_CARD_INIT_X = 131.2
+# DISPLAY_CARD_WIDTH = 93.6
+# DISPLAY_CARD_HEIGHT = 117.6
+# DISPLAY_CARD_DELTA_X = 108.8
+
 
 # Cards
 CARD_Y = 543

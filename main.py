@@ -7,6 +7,11 @@ try:
     from loguru import logger
     from PyQt6.QtWidgets import QApplication
 
+    from clashroyalebuildabot.actions import GiantAction
+    from clashroyalebuildabot.actions import FireballAction
+    from clashroyalebuildabot.actions import ArrowsAction
+    from clashroyalebuildabot.actions import MinionsAction
+
     from clashroyalebuildabot.actions import ArchersAction
     from clashroyalebuildabot.actions import BabyDragonAction
     from clashroyalebuildabot.actions import CannonAction
@@ -25,16 +30,28 @@ except Exception as e:
 
 def main():
     check_and_pull_updates()
+    # actions = [
+    #     ArchersAction,
+    #     GoblinBarrelAction,
+    #     BabyDragonAction,
+    #     CannonAction,
+    #     KnightAction,
+    #     MinipekkaAction,
+    #     MusketeerAction,
+    #     WitchAction,
+    # ]
+
     actions = [
-        ArchersAction,
-        GoblinBarrelAction,
-        BabyDragonAction,
-        CannonAction,
-        KnightAction,
-        MinipekkaAction,
-        MusketeerAction,
-        WitchAction,
-    ]
+            ArchersAction,
+            GiantAction,
+            FireballAction,
+            ArrowsAction,
+            KnightAction,
+            MinipekkaAction,
+            MusketeerAction,
+            MinionsAction,
+        ]
+
     try:
         config = load_config()
 

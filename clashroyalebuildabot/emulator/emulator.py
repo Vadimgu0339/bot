@@ -1,6 +1,7 @@
 # pylint: disable=consider-using-with
 
 import base64
+from io import BytesIO
 import os
 import platform
 import subprocess
@@ -10,6 +11,7 @@ import zipfile
 
 import av
 from loguru import logger
+from PIL import Image as PILImage
 from PIL.Image import Image
 import requests
 from tqdm import tqdm
@@ -187,7 +189,7 @@ class Emulator:
                     format="rgb24",
                 ).to_image()
 
-            except av.AVError as av_error:
+            except av.error.FFmpegError as av_error:
                 logger.error(f"Error while decoding video stream: {av_error}")
             except Exception as e:
                 logger.error(f"Unexpected error in frame update: {str(e)}")
@@ -247,6 +249,25 @@ class Emulator:
         screenshot, self.frame = self.frame, None
 
         return screenshot
+
+    def take_device_screenshot(self) -> Image:
+        result = subprocess.run(
+            [
+                ADB_PATH,
+                "-s",
+                self.device_serial,
+                "exec-out",
+                "screencap",
+                "-p",
+            ],
+            cwd=EMULATOR_DIR,
+            capture_output=True,
+            check=True,
+            timeout=10,
+        )
+        with PILImage.open(BytesIO(result.stdout)) as screenshot:
+            screenshot.load()
+            return screenshot.copy()
 
     def load_deck(self, cards):
         id_str = ";".join([str(card.id_) for card in cards])

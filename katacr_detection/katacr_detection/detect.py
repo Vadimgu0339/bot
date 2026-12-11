@@ -33,7 +33,12 @@ path_detectors = [
 
 class ComboDetector:
   def __init__(self, path_detectors, show_conf=True, conf=0.7, iou_thre=0.6, tracker='bytetrack', enable_coordinate_filtering=True):
-    self.models = [YOLO_CR(str(p)) for p in path_detectors]
+    def _load(p):
+      if str(p).endswith('.onnx'):
+        from katacr_detection.katacr_detection.onnx_yolo import OnnxYOLO
+        return OnnxYOLO(p)
+      return YOLO_CR(str(p))
+    self.models = [_load(p) for p in path_detectors]
     self.show_conf, self.conf = show_conf, conf
     self.iou_thre = iou_thre
     self.tracker = None
@@ -151,5 +156,5 @@ if __name__ == '__main__':
   # combo.predict("/home/yy/Videos/CR_Videos/test/test_feature_build2_sub_end.mp4", show=True, save=True, video_interval=3)
   pred = combo.predict('Screenshot_2025.09.08_17.58.41.060.png')
   for detection in pred:
-    print(f"Unit: {idx2unit[detection[6]]} Side: {"Ally" if detection[7] == 0 else "Enemy"}")
+        print(f"Unit: {idx2unit[detection[6]]} Side: {'Ally' if detection[7] == 0 else 'Enemy'}")
   # combo.predict("/home/yy/Videos/CR_Videos/musketeer_and_hogrider_insecond.mp4", show=True, save=True, video_interval=3)
