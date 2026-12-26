@@ -122,7 +122,7 @@ class Bot:
         return x, y
 
     def _get_valid_tiles(self):
-        tiles = ALLY_TILES
+        tiles = list(ALLY_TILES)
         if self.state.numbers.left_enemy_princess_hp.number == 0:
             tiles += LEFT_PRINCESS_TILES
         if self.state.numbers.right_enemy_princess_hp.number == 0:

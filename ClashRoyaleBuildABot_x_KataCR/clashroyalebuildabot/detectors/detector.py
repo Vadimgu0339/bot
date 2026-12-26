@@ -12,6 +12,7 @@ from clashroyalebuildabot.detectors.unit_detector import UnitDetector
 from clashroyalebuildabot.namespaces import State
 from error_handling import WikifiedError
 from katacr_detection.katacr_detection.detect import ComboDetector
+from clashroyalebuildabot.namespaces.screens import Screens
 
 
 
@@ -42,6 +43,8 @@ class Detector:
                 allies, enemies = self.unit_detector.run(image)
                 numbers = self.number_detector.run(image)
                 screen = self.screen_detector.run(image)
+                if screen in (Screens.LOBBY, Screens.END_OF_GAME):
+                    self.number_detector.reset()
 
                 state = State(allies, enemies, numbers, cards, ready, screen)
                 return state
